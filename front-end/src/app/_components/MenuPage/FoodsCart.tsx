@@ -1,24 +1,18 @@
 "use client";
+
 import * as React from "react";
 import Button from "@mui/material/Button";
-import { styled } from "@mui/material/styles";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
-import { FoodType } from "./MainCourse";
+import { FoodType } from "@/data/mockFoodData";
+import { useFoodCart } from "@/provider/FoodProvider";
 import { Minus } from "../svg/Minus";
 import { Plus } from "../svg/Plus";
-import { stringify } from "querystring";
 
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-  "& .MuiDialogContent-root": {
-    padding: theme.spacing(2),
-  },
-  "& .MuiDialogActions-root": {
-    padding: theme.spacing(1),
-  },
-}));
+const formatPrice = (price: number) =>
+  `${new Intl.NumberFormat("mn-MN").format(price)}₮`;
 
 export const FoodsCart = ({
   image,
@@ -29,96 +23,103 @@ export const FoodsCart = ({
   categoryId,
 }: FoodType) => {
   const [open, setOpen] = React.useState(false);
+  const [quantity, setQuantity] = React.useState(1);
+  const { addItem } = useFoodCart();
 
-  // Cart = [{id: "1", quantity: 2}, {id: "2" , quantity : 1}]
-
-  React.useEffect(() => {
+  const handleClose = () => setOpen(false);
+  const handleAddToCart = () => {
+    addItem({ _id, image, price, name, ingredient, categoryId }, quantity);
     setOpen(false);
-  }, []);
-
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
-  const handleClose = () => {
-    localStorage.setItem("foods", JSON.stringify({ _id }));
-    setOpen(false);
-  };
-
-  const addFoodToCart = () => {
-    localStorage.setItem("cartfoods", "1");
+    setQuantity(1);
   };
 
   return (
-    <React.Fragment>
-      <Button onClick={handleClickOpen}>
-        <div className="w-[282px] h-[256px] flex flex-col items-start  ">
-          <img src={image} alt="" />
-          <p className="font-bold text-black">{name}</p>
-          <p className="font-bold text-[#18BA51]">{price}₮</p>
-        </div>
-      </Button>
-      <BootstrapDialog
-        onClose={handleClose}
-        aria-labelledby="customized-dialog-title"
-        open={open}
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: "16px",
-            maxWidth: 981,
-          },
-        }}
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-left transition-shadow hover:shadow-md"
       >
-        <div className="h-[564px] !w-[981px] p-[33px] flex gap-[33px]">
-          <div className="w-[500px] h-[500px]">
-            <img src={image} alt="" className="w-full h-full object-cover" />
-          </div>
-          <div className="flex flex-col gap-8 justify-center">
-            <div className="flex flex-col ">
-              <p className="font-bold text-3xl">{name}</p>
-              <p className="font-bold text-[#18BA51] text-lg">{price}₮</p>
+        <img
+          src={image}
+          alt={name}
+          className="h-52 w-full object-cover"
+        />
+        <div className="flex min-h-24 flex-col gap-2 p-4">
+          <span className="font-bold text-black">{name}</span>
+          <span className="font-bold text-[#18BA51]">{formatPrice(price)}</span>
+        </div>
+      </button>
+
+      <Dialog
+        onClose={handleClose}
+        aria-labelledby={`food-${_id}-title`}
+        open={open}
+        fullWidth
+        maxWidth="md"
+      >
+        <IconButton
+          aria-label="Хаах"
+          onClick={handleClose}
+          className="!absolute !right-2 !top-2"
+        >
+          <CloseIcon />
+        </IconButton>
+        <div className="grid gap-6 p-6 md:grid-cols-2">
+          <img
+            src={image}
+            alt={name}
+            className="h-72 w-full rounded-lg object-cover"
+          />
+          <div className="flex flex-col justify-center gap-5">
+            <div>
+              <h2 id={`food-${_id}-title`} className="text-2xl font-bold">
+                {name}
+              </h2>
+              <p className="mt-2 font-bold text-[#18BA51]">
+                {formatPrice(price)}
+              </p>
             </div>
-            <div className="flex flex-col gap-3">
-              <p className="font-bold text-lg">Орц</p>
-              <div className="w-[352px] h-[54px] flex justify-center items-center p-2 bg-[#F6F6F6] text-[#767676]">
+            <div>
+              <h3 className="mb-2 font-bold">Орц</h3>
+              <p className="rounded-lg bg-gray-100 p-3 text-gray-600">
                 {ingredient}
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 font-bold">Тоо</p>
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  aria-label="Тоо ширхэг хасах"
+                  disabled={quantity === 1}
+                  onClick={() => setQuantity((current) => current - 1)}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#18BA51] disabled:opacity-40"
+                >
+                  <Minus />
+                </button>
+                <span aria-live="polite">{quantity}</span>
+                <button
+                  type="button"
+                  aria-label="Тоо ширхэг нэмэх"
+                  onClick={() => setQuantity((current) => current + 1)}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#18BA51]"
+                >
+                  <Plus />
+                </button>
               </div>
             </div>
-            <p className="font-bold text-lg">Тоо</p>
-            <div className="flex justify-between">
-              <div className="w-[40px] h-[40px] rounded-[10px] bg-[#18BA51] flex items-center justify-center">
-                <Minus />
-              </div>
-              <p className="flex items-center">1</p>
-              <div className="w-[40px] h-[40px] rounded-[10px] bg-[#18BA51] flex items-center justify-center">
-                <Plus />
-              </div>
-            </div>
-
-            <IconButton
-              aria-label="close"
-              onClick={handleClose}
-              sx={(theme) => ({
-                position: "absolute",
-                right: 8,
-                top: 8,
-                color: theme.palette.grey[500],
-              })}
-            >
-              <CloseIcon />
-            </IconButton>
-
-            <DialogActions>
+            <DialogActions className="!p-0">
               <Button
-                className="!w-[384px] !h-[48px] !bg-[#18BA51] !text-white"
-                autoFocus
-                onClick={addFoodToCart}
+                className="!h-12 !w-full !bg-[#18BA51] !text-white"
+                onClick={handleAddToCart}
               >
-                Сагслах
+                Сагслах · {formatPrice(price * quantity)}
               </Button>
             </DialogActions>
           </div>
         </div>
-      </BootstrapDialog>
-    </React.Fragment>
+      </Dialog>
+    </>
   );
 };

@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Food menu demo
+
+The menu uses sample dishes bundled with the frontend, so it works without the
+backend or a database. Add items from `/menu-page`, adjust quantities in the
+cart, and submit the checkout form to place a demo order. The cart and demo
+orders are saved in the browser's local storage; orders are not sent to a
+restaurant or payment service.
+
+The header also offers a demo sign-in that saves only the display name in the
+browser. It does not verify an account or provide real authentication.
+
 ## Getting Started
 
 First, run the development server:

@@ -1,24 +1,31 @@
-import { useEffect, useState } from "react";
 import { HomePageBody } from "../HomePage/HomePageBody";
 import { HomePageInfo } from "../HomePage/HomePageInfo";
-import { groupBy } from "lodash";
+import { HomeFood } from "../HomePage/HomeFood";
+import { mockFoods } from "@/data/mockFoodData";
+import Link from "next/link";
 
 export default function HomePage() {
-  const [foodData, setFoodData] = useState([]);
-  const getFoodData = async () => {
-    const response = await fetch("http://localhost:8001/api/food");
-    const data = await response.json();
-    setFoodData(data.data);
-  };
-  useEffect(() => {
-    getFoodData();
-  }, []);
-
   return (
     <div>
       <HomePageBody />
-
       <HomePageInfo />
+      <section className="mx-auto w-full max-w-[1200px] px-4 py-12">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-3xl font-bold text-black">Онцлох хоол</h2>
+            <p className="mt-2 text-gray-600">
+              Өдөр бүр шинэхэн бэлтгэсэн хоолноос сонгоорой.
+            </p>
+          </div>
+          <Link
+            href="/menu-page"
+            className="rounded-md bg-[#18BA51] px-5 py-3 font-bold text-white"
+          >
+            Бүх хоол харах
+          </Link>
+        </div>
+        <HomeFood data={mockFoods.slice(0, 4)} />
+      </section>
     </div>
   );
 }

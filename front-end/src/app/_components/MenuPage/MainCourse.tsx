@@ -2,29 +2,13 @@
 import * as React from "react";
 import { FoodsCart } from "./FoodsCart";
 import { Button } from "@mui/material";
-import { FoodContext } from "@/provider/FoodProvider";
+import { FoodCategory, FoodType } from "@/data/mockFoodData";
 
-type smallCategory = {
-  _id: string;
-};
-
-export type FoodType = {
-  _id: string;
-  name: string;
-  image: string;
-  ingredient: string;
-  price: number;
-  categoryId: smallCategory;
-};
-
-type CategoryType = {
-  _id: string;
-  name: string;
-};
+export type { FoodType } from "@/data/mockFoodData";
 
 interface MainCourseProps {
   foods: FoodType[];
-  categories: CategoryType[];
+  categories: FoodCategory[];
 }
 
 export const MainCourse: React.FC<MainCourseProps> = ({
@@ -32,44 +16,33 @@ export const MainCourse: React.FC<MainCourseProps> = ({
   categories,
 }) => {
   const [selectedCategory, setSelectedCategory] = React.useState<string>("All");
-  const [filteredFoods, setFilteredFoods] = React.useState<FoodType[]>(foods);
+  const filteredFoods =
+    selectedCategory === "All"
+      ? foods
+      : foods.filter((food) => food.categoryId._id === selectedCategory);
 
-  const handleCategoryChange = (category: CategoryType) => {
-    setSelectedCategory(category.name);
-
-    if (category.name === "All") {
-      setFilteredFoods(foods);
-    } else {
-      setFilteredFoods(
-        foods.filter((food) => food.categoryId._id === category._id)
-      );
-    }
-  };
-  const value = React.useContext(FoodContext);
-  console.log(value);
   return (
     <div className="w-full flex justify-center">
-      <div className="w-[1200px] flex flex-col justify-center">
-        <div className="flex gap-4 mb-4">
+      <div className="w-full max-w-[1200px] px-4 py-8 flex flex-col">
+        <h1 className="mb-6 text-3xl font-bold text-black">Хоолны цэс</h1>
+        <div className="flex flex-wrap gap-3 mb-6">
           <Button
-            className="w-[283px] h-[43px] "
+            className="!min-w-[130px] !h-[43px]"
             color="success"
             key="all"
-            onClick={() =>
-              handleCategoryChange({ _id: "all", name: "All" } as CategoryType)
-            }
+            onClick={() => setSelectedCategory("All")}
             variant={selectedCategory === "All" ? "contained" : "outlined"}
           >
-            All
+            Бүгд
           </Button>
           {categories?.map((category) => (
             <Button
-              className="w-[283px] h-[43px] "
+              className="!min-w-[130px] !h-[43px]"
               color="success"
               key={category._id}
-              onClick={() => handleCategoryChange(category)}
+              onClick={() => setSelectedCategory(category._id)}
               variant={
-                selectedCategory === category.name ? "contained" : "outlined"
+                selectedCategory === category._id ? "contained" : "outlined"
               }
             >
               {category.name}
@@ -77,7 +50,7 @@ export const MainCourse: React.FC<MainCourseProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {filteredFoods.map((food) => (
             <FoodsCart
               key={food._id}
@@ -89,6 +62,11 @@ export const MainCourse: React.FC<MainCourseProps> = ({
               categoryId={food.categoryId}
             />
           ))}
+          {filteredFoods.length === 0 && (
+            <p className="col-span-full py-12 text-center text-gray-500">
+              Энэ ангилалд одоогоор хоол байхгүй байна
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -17,9 +17,13 @@ export const HomePageInfo = () => {
     textAlign: "center",
   }));
   return (
-    <div className=" w-full h-[415px] flex justify-center pt-[122px]">
-      <div className="w-[1200px] flex justify-center items-between">
-        <Stack direction="row" spacing={9}>
+    <div className="flex w-full justify-center py-16">
+      <div className="w-full max-w-[1200px] px-4">
+        <Stack
+          direction="row"
+          spacing={3}
+          className="!flex-wrap !justify-center"
+        >
           <DemoPaper
             sx={{
               width: 265,
